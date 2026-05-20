@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בדיקת מוכנות</title>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Assistant', sans-serif;
+    background-color: #F0EBE0;
+    color: #1D2B4F;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .title {
+    font-family: 'Secular One', sans-serif;
+    font-size: 2rem;
+    color: #1D2B4F;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: #4A5568;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  /* Progress bar */
+  .progress-wrapper {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(29,43,79,0.08);
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1D2B4F;
+  }
+
+  .progress-count {
+    font-size: 0.85rem;
+    color: #4A5568;
+  }
+
+  .progress-bar-bg {
+    background: #E2EBF0;
+    border-radius: 99px;
+    height: 12px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3D7D78, #5BA8A2);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-message {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #3D7D78;
+    font-weight: 600;
+    text-align: center;
+    min-height: 20px;
+    transition: opacity 0.3s;
+  }
+
+  /* Checklist */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .checklist-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 1px 6px rgba(29,43,79,0.07);
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .checklist-item:hover {
+    border-color: #C8D8E2;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(29,43,79,0.1);
+  }
+
+  .checklist-item.checked {
+    background: #EDF7F6;
+    border-color: #3D7D78;
+  }
+
+  .checkbox {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2.5px solid #C8D8E2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    background: #fff;
+  }
+
+  .checklist-item.checked .checkbox {
+    background: #3D7D78;
+    border-color: #3D7D78;
+  }
+
+  .checkbox svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .checklist-item.checked .checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .item-content {
+    flex: 1;
+  }
+
+  .item-number {
+    font-size: 0.72rem;
+    color: #9AABB8;
+    font-weight: 600;
+    margin-bottom: 1px;
+    display: block;
+  }
+
+  .item-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1D2B4F;
+    transition: color 0.2s;
+  }
+
+  .checklist-item.checked .item-text {
+    color: #3D7D78;
+    text-decoration: line-through;
+    text-decoration-color: #3D7D78aa;
+  }
+
+  .item-page {
+    font-size: 0.75rem;
+    color: #9AABB8;
+    font-weight: 400;
+  }
+
+  /* Next step callout */
+  .next-step {
+    margin-top: 16px;
+    background: #1D2B4F;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s ease;
+  }
+
+  .next-step.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .next-step-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .next-step-label {
+    font-size: 0.75rem;
+    color: #9AABB8;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .next-step-text {
+    font-size: 0.95rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Reset button */
+  .reset-btn {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: none;
+    color: #9AABB8;
+    font-family: 'Assistant', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: color 0.2s;
+  }
+
+  .reset-btn:hover {
+    color: #4A5568;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1 class="title">איפה אתם?</h1>
+  <p class="subtitle">סמנו מה עשיתם. הבר יצביע על השלב הבא.</p>
+
+  <!-- Progress bar -->
+  <div class="progress-wrapper">
+    <div class="progress-header">
+      <span class="progress-label">התקדמות</span>
+      <span class="progress-count" id="progressCount">0 מתוך 9</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-message" id="progressMessage"></div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="checklist" id="checklist">
+
+    <div class="checklist-item" data-index="0" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 1</span>
+        <div class="item-text">פתחנו את כל הכלים</div>
+        <div class="item-page">WiFi, מסמך ניהול, גוגל, AI Studio, מצגת</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="1" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 4</span>
+        <div class="item-text">סיימנו אפיון</div>
+        <div class="item-page">בעיה, קהל, פתרון, פיצ'רים, גבולות, סגנון</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="2" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 5</span>
+        <div class="item-text">יצרנו פרומפט</div>
+        <div class="item-page">פרומפט מפורט עם תבנית</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="3" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 6</span>
+        <div class="item-text">בנינו את האתר ב-Google AI Studio</div>
+        <div class="item-page">האתר נוצר ועובד</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="4" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 7</span>
+        <div class="item-text">תיקנו את האתר</div>
+        <div class="item-page">האתר נראה כמו שרצינו</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="5" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 8</span>
+        <div class="item-text">הכנו מצגת</div>
+        <div class="item-page">שש שקפים מוכנים</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="6" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 9</span>
+        <div class="item-text">צילמנו את האתר והכנסנו לשקף</div>
+        <div class="item-page">סרטון מתנגן בתוך המצגת</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="7" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 10</span>
+        <div class="item-text">התאמנו את הפיץ'</div>
+        <div class="item-page">כולם יודעים מה הם אומרים</div>
+      </div>
+    </div>
+
+    <div class="checklist-item" data-index="8" onclick="toggleItem(this)">
+      <div class="checkbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7L5.5 10.5L12 3.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-content">
+        <span class="item-number">שלב 11</span>
+        <div class="item-text">מוכנים לשיפוט</div>
+        <div class="item-page">כל ששת הנקודות ירוקות</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Next step -->
+  <div class="next-step" id="nextStep">
+    <div class="next-step-icon">👉</div>
+    <div>
+      <div class="next-step-label">השלב הבא שלכם</div>
+      <div class="next-step-text" id="nextStepText"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">איפוס</button>
+
+</div>
+
+<script>
+  const nextSteps = [
+    "עברו לשלב 4 — אפיון בזק",
+    "עברו לשלב 5 — יצירת פרומפט",
+    "עברו לשלב 6 — Google AI Studio",
+    "עברו לשלב 7 — תיקון האתר",
+    "עברו לשלב 8 — הכנת המצגת",
+    "עברו לשלב 9 — צילום האתר",
+    "עברו לשלב 10 — הכנת הפיץ'",
+    "עברו לשלב 11 — רגע לפני השיפוט",
+    "מוכנים! בהצלחה בשיפוט 🎉"
+  ];
+
+  const messages = [
+    "בואו נתחיל!",
+    "התחלה טובה 💪",
+    "יופי, ממשיכים!",
+    "בדרך הנכונה 🚀",
+    "באמצע הדרך!",
+    "כמעט שם!",
+    "עוד קצת!",
+    "כמעט מוכנים!",
+    "כמעט מוכנים!",
+    "מוכנים לשיפוט! 🏆"
+  ];
+
+  function toggleItem(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.checklist-item');
+    const checked = document.querySelectorAll('.checklist-item.checked').length;
+    const total = items.length;
+    const pct = (checked / total) * 100;
+
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressCount').textContent = checked + ' מתוך ' + total;
+    document.getElementById('progressMessage').textContent = messages[checked];
+
+    const nextStepEl = document.getElementById('nextStep');
+    const nextStepText = document.getElementById('nextStepText');
+
+    // Find first unchecked item
+    let firstUnchecked = -1;
+    items.forEach((item, i) => {
+      if (!item.classList.contains('checked') && firstUnchecked === -1) {
+        firstUnchecked = i;
+      }
+    });
+
+    if (firstUnchecked >= 0) {
+      nextStepText.textContent = nextSteps[firstUnchecked];
+      nextStepEl.classList.add('visible');
+    } else {
+      nextStepText.textContent = nextSteps[nextSteps.length - 1];
+      nextStepEl.classList.add('visible');
+    }
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.checklist-item').forEach(el => el.classList.remove('checked'));
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressCount').textContent = '0 מתוך 9';
+    document.getElementById('progressMessage').textContent = '';
+    document.getElementById('nextStep').classList.remove('visible');
+  }
+</script>
+</body>
+</html>
